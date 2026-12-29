@@ -126,9 +126,11 @@ Environment:
         if ($Transcript) { $cliArgs += @('--transcript', (Resolve-Full $Transcript)) }
 
         if (-not $Json) { [Console]::Error.WriteLine("Turning $Source into Markdown with the Clipy CLI...") }
+                $oldEncoding = [Console]::OutputEncoding
+        [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
         $raw = (@() | & npx @cliArgs) -join "`n"
         $status = $LASTEXITCODE
-
+        [Console]::OutputEncoding = $oldEncoding
         if (-not $raw.Trim()) { return (Fail "the Clipy CLI printed nothing (exit $status). Run it by hand to see why: npx @clipy/cli context import <video>") }
         try { $r = $raw | ConvertFrom-Json } catch { return (Fail "the Clipy CLI did not return JSON (exit $status). Output: $raw") }
         if ($r.ok -ne $true) {
